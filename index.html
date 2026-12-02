@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de deeplink Yape</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; line-height: 1.4; }
+  textarea { width: 100%; box-sizing: border-box; font-size: 16px; padding: 8px; }
+  #abrir { display: block; box-sizing: border-box; margin: 16px 0; padding: 18px;
+           font-size: 18px; text-align: center; border-radius: 10px;
+           background: #6b2fbf; color: #fff; text-decoration: none; }
+  #abrir:not([href]) { background: #aaa; }
+  #estado { font-size: 14px; color: #333; word-break: break-all; }
+</style>
+</head>
+<body>
+<h2>Prueba de deeplink Yape</h2>
+<p>1. Pega el deeplink (nuevo, vence en 15 minutos).<br>2. Toca el botón una sola vez.</p>
+
+<textarea id="url" rows="5" placeholder="https://www.yape.com.pe/app/checkout/..." autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+<p id="estado">Falta el link.</p>
+
+<!-- Toque directo: enlace normal, misma pestaña, sin JavaScript en el clic -->
+<a id="abrir">Abrir Yape (toque directo)</a>
+
+<script>
+  // El script solo asigna el href mientras escribes; el clic lo maneja el navegador.
+  var campo = document.getElementById('url');
+  var enlace = document.getElementById('abrir');
+  var estado = document.getElementById('estado');
+  campo.addEventListener('input', function () {
+    var v = campo.value.trim();
+    if (v.indexOf('https://www.yape.com.pe/') === 0) {
+      enlace.setAttribute('href', v);
+      estado.textContent = 'Link cargado (' + v.length + ' caracteres).';
+    } else {
+      enlace.removeAttribute('href');
+      estado.textContent = v ? 'Debe empezar con https://www.yape.com.pe/' : 'Falta el link.';
+    }
+  });
+</script>
+</body>
+</html>
