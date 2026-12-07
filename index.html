@@ -69,6 +69,19 @@
 <button class="caso" id="h">H. Espera y botón "Abrir Yape" al llegar el link</button>
 <p class="nota">Igual que G, pero al llegar el link el usuario toca un &lt;a href&gt;.</p>
 
+<!-- I a L: mismas condiciones que G, distinta forma de redirigir -->
+<button class="caso" id="i">I. Espera y envío de formulario GET</button>
+<p class="nota">Crea un formulario con el link y lo envía (los datos de la URL pasan como campos).</p>
+
+<button class="caso" id="j">J. Espera y location.replace</button>
+<p class="nota">Como G, pero reemplaza la entrada del historial.</p>
+
+<button class="caso" id="k">K. Espera y paso por página intermedia</button>
+<p class="nota">Va primero a puente.html y esa página redirige a Yape (dos saltos). Es una redirección de cliente, no del servidor.</p>
+
+<button class="caso" id="l">L. Espera y carga en iframe</button>
+<p class="nota">Carga el link dentro de un recuadro de la página. Se espera que no abra la app; sirve de control.</p>
+
 <div id="proceso" hidden style="margin-top:12px; padding:16px; border:1px solid #ccc; border-radius:10px; text-align:center;">
   <div id="spin" style="width:32px; height:32px; margin:0 auto 10px; border:4px solid #ddd; border-top-color:#6b2fbf; border-radius:50%; animation:giro 1s linear infinite;"></div>
   <b id="proc-titulo">Pago en proceso</b>
@@ -153,6 +166,30 @@
           log.textContent += '\nConsulta ' + n + ': redirect (' + Math.round((Date.now() - inicio) / 100) / 10 + ' s)';
           if (modo === 'g') {
             window.location.href = link;
+          } else if (modo === 'i') {
+            var u = new URL(link);
+            var f = document.createElement('form');
+            f.method = 'GET';
+            f.action = u.origin + u.pathname;
+            u.searchParams.forEach(function (valor, nombre) {
+              var inp = document.createElement('input');
+              inp.type = 'hidden'; inp.name = nombre; inp.value = valor;
+              f.appendChild(inp);
+            });
+            document.body.appendChild(f);
+            f.submit();
+          } else if (modo === 'j') {
+            window.location.replace(link);
+          } else if (modo === 'k') {
+            window.location.href = 'puente.html#' + encodeURIComponent(link);
+          } else if (modo === 'l') {
+            document.getElementById('spin').hidden = true;
+            document.getElementById('proc-titulo').textContent = 'Cargando en iframe';
+            document.getElementById('proc-texto').textContent = 'Si Yape carga aquí abajo, no se abrió la app.';
+            var fr = document.createElement('iframe');
+            fr.style.cssText = 'width:100%; height:260px; border:1px solid #ccc; margin-top:8px;';
+            fr.src = link;
+            panel.appendChild(fr);
           } else {
             document.getElementById('spin').hidden = true;
             document.getElementById('proc-titulo').textContent = 'Tu pago está listo para confirmar';
@@ -169,6 +206,9 @@
   }
   document.getElementById('g').addEventListener('click', function () { simular('g'); });
   document.getElementById('h').addEventListener('click', function () { simular('h'); });
+  ['i', 'j', 'k', 'l'].forEach(function (id) {
+    document.getElementById(id).addEventListener('click', function () { simular(id); });
+  });
 </script>
 </body>
 </html>
