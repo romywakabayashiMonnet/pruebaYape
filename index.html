@@ -53,6 +53,31 @@
 <button class="caso" id="f">F. Clic con JavaScript (location.href inmediato)</button>
 <p class="nota">Sin espera, pero lo hace el script y no el navegador.</p>
 
+<hr style="margin:24px 0">
+<h3>Flujo con espera y consulta de estado</h3>
+<p class="nota">G y H siguen esta secuencia: toque, pantalla de espera, consulta periódica cada 3 s y, cuando llega el link, se usa el que pegaste arriba.</p>
+
+<label for="demora" style="font-size:15px">Tiempo hasta que "llega" el link (ms):</label>
+<input id="demora" type="number" inputmode="numeric" min="1000" max="30000" step="500" value="8000"
+       style="width:100%; box-sizing:border-box; font-size:16px; padding:8px; margin:4px 0;">
+
+<!-- G: redirección automática tras consultas -->
+<button class="caso" id="g">G. Espera y salto automático al llegar el link</button>
+<p class="nota">Pago en proceso, consultas cada 3 s y redirección automática con location.href.</p>
+
+<!-- H: botón Abrir Yape al llegar el link -->
+<button class="caso" id="h">H. Espera y botón "Abrir Yape" al llegar el link</button>
+<p class="nota">Igual que G, pero al llegar el link el usuario toca un &lt;a href&gt;.</p>
+
+<div id="proceso" hidden style="margin-top:12px; padding:16px; border:1px solid #ccc; border-radius:10px; text-align:center;">
+  <div id="spin" style="width:32px; height:32px; margin:0 auto 10px; border:4px solid #ddd; border-top-color:#6b2fbf; border-radius:50%; animation:giro 1s linear infinite;"></div>
+  <b id="proc-titulo">Pago en proceso</b>
+  <p id="proc-texto" style="margin:6px 0 0; font-size:14px;">Estamos procesando tu pago. No cierres esta página.</p>
+  <a class="caso" id="abrir" hidden>Abrir Yape</a>
+  <p id="proc-log" class="nota" style="margin-top:10px; white-space:pre-line;"></p>
+</div>
+<style>@keyframes giro { to { transform: rotate(360deg); } }</style>
+
 <script>
   var campo = document.getElementById('url');
   var estado = document.getElementById('estado');
@@ -98,6 +123,52 @@
   document.getElementById('f').addEventListener('click', function () {
     if (link) window.location.href = link;
   });
+
+  // G y H: simulación de espera con consultas periódicas
+  var enCurso = false;
+  function simular(modo) {
+    if (!link || enCurso) return;
+    enCurso = true;
+    var demora = parseInt(document.getElementById('demora').value, 10);
+    if (isNaN(demora) || demora < 1000) demora = 8000;
+    var panel = document.getElementById('proceso');
+    var log = document.getElementById('proc-log');
+    var abrir = document.getElementById('abrir');
+    abrir.hidden = true;
+    abrir.removeAttribute('href');
+    document.getElementById('spin').hidden = false;
+    document.getElementById('proc-titulo').textContent = 'Pago en proceso';
+    document.getElementById('proc-texto').textContent = 'Estamos procesando tu pago. No cierres esta página.';
+    panel.hidden = false;
+    var inicio = Date.now();
+    log.textContent = 'Consulta 1: initial';
+    var n = 1;
+    var intervalo = setInterval(function () {
+      var t = Date.now() - inicio;
+      n += 1;
+      if (t + 3000 > demora) {
+        clearInterval(intervalo);
+        // espera el resto para que el link "llegue" en el momento indicado
+        setTimeout(function () {
+          log.textContent += '\nConsulta ' + n + ': redirect (' + Math.round((Date.now() - inicio) / 100) / 10 + ' s)';
+          if (modo === 'g') {
+            window.location.href = link;
+          } else {
+            document.getElementById('spin').hidden = true;
+            document.getElementById('proc-titulo').textContent = 'Tu pago está listo para confirmar';
+            document.getElementById('proc-texto').textContent = 'Toca el botón para continuar en Yape.';
+            abrir.setAttribute('href', link);
+            abrir.hidden = false;
+          }
+          enCurso = false;
+        }, Math.max(0, demora - t));
+      } else {
+        log.textContent += '\nConsulta ' + n + ': initial';
+      }
+    }, 3000);
+  }
+  document.getElementById('g').addEventListener('click', function () { simular('g'); });
+  document.getElementById('h').addEventListener('click', function () { simular('h'); });
 </script>
 </body>
 </html>
