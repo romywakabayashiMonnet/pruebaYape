@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redirigiendo…</title>
+</head>
+<body style="font-family: system-ui, sans-serif; padding: 16px;">
+<p>Redirigiendo…</p>
+<script>
+  var destino = decodeURIComponent(location.hash.slice(1));
+  if (destino.indexOf('https://www.yape.com.pe/') === 0) {
+    window.location.replace(destino);
+  } else {
+    document.body.textContent = 'Enlace no válido.';
+  }
+</script>
+</body>
+</html>
